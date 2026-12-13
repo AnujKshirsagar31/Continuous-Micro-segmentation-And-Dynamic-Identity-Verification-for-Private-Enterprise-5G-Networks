@@ -56,8 +56,9 @@ done
 
 echo ""
 echo "=== STAGE 2: Real-Time Anomaly Detection & Automated Quarantine ==="
+"$bin/ztcctl" signal -subject "$gnb" -kind authentication -value 0.0
+"$bin/ztcctl" signal -subject "$gnb" -kind posture -value 0.0
 "$bin/ztcctl" signal -subject "$gnb" -kind behaviour -value 0.95
-"$bin/ztcctl" signal -subject "$gnb" -kind compromise -value 1.0
 
 for _ in $(seq 1 20); do
   kubectl get cep -n private-5g -l app=gnb-01 -o jsonpath='{.items[0].status.identity.labels}' 2>/dev/null | grep -q "ztc.trust-status=quarantined" && break
@@ -78,7 +79,6 @@ hubble observe --namespace private-5g --last 8 || cat /tmp/hubble-pf.log
 echo ""
 echo "=== STAGE 4: Automated Re-Attestation & Self-Healing Recovery ==="
 "$bin/ztcctl" signal -subject "$gnb" -kind behaviour -value 0.0
-"$bin/ztcctl" signal -subject "$gnb" -kind compromise -value 0.0
 "$bin/ztcctl" signal -subject "$gnb" -kind authentication -value 1.0
 "$bin/ztcctl" signal -subject "$gnb" -kind posture -value 1.0
 
