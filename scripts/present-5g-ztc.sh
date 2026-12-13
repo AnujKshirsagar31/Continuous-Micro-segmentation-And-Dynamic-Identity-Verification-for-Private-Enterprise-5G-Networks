@@ -8,7 +8,7 @@ gnb="spiffe://grid.example/edge/gnb-01"
 upf="spiffe://grid.example/fog/upf-01"
 
 export ZTC_PDP_URL="http://127.0.0.1:$pdp_port"
-export ZTC_PDP_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+export ZTC_PDP_TOKEN="$(python3 -c "import secrets; print(secrets.token_hex(32))")"
 
 PIDS=()
 cleanup() {
@@ -36,8 +36,8 @@ echo "=== STAGE 1: Continuous Identity Verification (mTLS + Posture) ==="
 "$bin/ztcctl" signal -subject "$upf" -kind posture -value 1.0
 
 for _ in $(seq 1 20); do
-  GNB_TRUSTED=$(kubectl get cep -n private-5g -l app=gnb-01 -o jsonpath='{.items[0].status.identity.labels}' 2>/dev/null | grep -c "ztc.trust-status=trusted" || true)
-  UPF_TRUSTED=$(kubectl get cep -n private-5g -l app=upf-01 -o jsonpath='{.items[0].status.identity.labels}' 2>/dev/null | grep -c "ztc.trust-status=trusted" || true)
+  GNB_TRUSTED=$(kubectl get cep -n private-5g -l app=gnb-01 -o jsonpath="{.items[0].status.identity.labels}" 2>/dev/null | grep -c "ztc.trust-status=trusted" || true)
+  UPF_TRUSTED=$(kubectl get cep -n private-5g -l app=upf-01 -o jsonpath="{.items[0].status.identity.labels}" 2>/dev/null | grep -c "ztc.trust-status=trusted" || true)
   if [ "$GNB_TRUSTED" -ge 1 ] && [ "$UPF_TRUSTED" -ge 1 ]; then
     sleep 2
     break
@@ -61,7 +61,7 @@ echo "=== STAGE 2: Real-Time Anomaly Detection & Automated Quarantine ==="
 "$bin/ztcctl" signal -subject "$gnb" -kind behaviour -value 0.95
 
 for _ in $(seq 1 20); do
-  kubectl get cep -n private-5g -l app=gnb-01 -o jsonpath='{.items[0].status.identity.labels}' 2>/dev/null | grep -q "ztc.trust-status=quarantined" && break
+  kubectl get cep -n private-5g -l app=gnb-01 -o jsonpath="{.items[0].status.identity.labels}" 2>/dev/null | grep -q "ztc.trust-status=quarantined" && break
   sleep 1
 done
 
@@ -83,7 +83,7 @@ echo "=== STAGE 4: Automated Re-Attestation & Self-Healing Recovery ==="
 "$bin/ztcctl" signal -subject "$gnb" -kind posture -value 1.0
 
 for _ in $(seq 1 20); do
-  kubectl get cep -n private-5g -l app=gnb-01 -o jsonpath='{.items[0].status.identity.labels}' 2>/dev/null | grep -q "ztc.trust-status=trusted" && sleep 2 && break
+  kubectl get cep -n private-5g -l app=gnb-01 -o jsonpath="{.items[0].status.identity.labels}" 2>/dev/null | grep -q "ztc.trust-status=trusted" && sleep 2 && break
   sleep 1
 done
 
