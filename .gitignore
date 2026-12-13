@@ -114,3 +114,7 @@ demo-logs/
 
 # Personal Claude Code context (CLAUDE.md is shared, this one is not)
 CLAUDE.local.md
+bin/
+*.log
+.DS_Store
+__pycache__/
