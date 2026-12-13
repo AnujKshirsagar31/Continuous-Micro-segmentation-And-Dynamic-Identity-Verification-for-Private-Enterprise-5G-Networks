@@ -74,3 +74,24 @@ fi
 echo ""
 echo "=== STAGE 3: Hubble eBPF Flow Audit Trail ==="
 hubble observe --namespace private-5g --last 8 || cat /tmp/hubble-pf.log
+
+echo ""
+echo "=== STAGE 4: Automated Re-Attestation & Self-Healing Recovery ==="
+"$bin/ztcctl" signal -subject "$gnb" -kind behaviour -value 0.0
+"$bin/ztcctl" signal -subject "$gnb" -kind compromise -value 0.0
+"$bin/ztcctl" signal -subject "$gnb" -kind authentication -value 1.0
+"$bin/ztcctl" signal -subject "$gnb" -kind posture -value 1.0
+
+for _ in $(seq 1 20); do
+  kubectl get cep -n private-5g -l app=gnb-01 -o jsonpath='{.items[0].status.identity.labels}' 2>/dev/null | grep -q "ztc.trust-status=trusted" && sleep 2 && break
+  sleep 1
+done
+
+printf "N3 Data Plane Test (gNB-01 -> UPF-01): "
+for attempt in 1 2 3; do
+  if OUT=$(kubectl exec -n private-5g deploy/gnb-01 -- curl -s --max-time 5 http://upf-01:8080 2>/dev/null); then
+    echo "$OUT [AUTO-RECOVERED]"
+    break
+  fi
+  sleep 2
+done
